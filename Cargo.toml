@@ -1,0 +1,3 @@
+[workspace]
+resolver = "3"
+members = ["crates/aws-provider","crates/client-api","crates/core", "crates/module-framework", "crates/provider-api", "crates/rust-client"]
