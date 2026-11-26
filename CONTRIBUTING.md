@@ -33,6 +33,13 @@ git config user.name "Your Name"
 git config user.email "your.email@example.com"
 ```
 
+This repository ships a hook that rejects a commit with no sign-off. Enable it
+once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
 A commit without a sign-off will not be merged. To fix the most recent one:
 
 ```

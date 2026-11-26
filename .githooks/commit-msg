@@ -1,0 +1,41 @@
+#!/bin/sh
+#
+# Reject commits that carry no Developer Certificate of Origin sign-off.
+#
+# Enable it once per clone:
+#
+#     git config core.hooksPath .githooks
+#
+set -e
+
+msg_file="$1"
+
+# Comments are stripped first, so a Signed-off-by inside a commented out
+# line does not satisfy the check.
+if git stripspace --strip-comments < "$msg_file" \
+    | grep -qiE '^Signed-off-by: .+ <[^<>@]+@[^<>@]+>[[:space:]]*$'; then
+    exit 0
+fi
+
+name=$(git config user.name || true)
+email=$(git config user.email || true)
+
+cat >&2 <<MSG
+Commit rejected: no Signed-off-by line.
+
+Every commit must carry a Developer Certificate of Origin sign-off. See DCO
+and CONTRIBUTING.md.
+
+Commit with -s to add it automatically:
+
+    git commit -s
+
+To fix the commit you just tried to make:
+
+    git commit -s -C ORIG_HEAD
+
+Expected trailer for your current identity:
+
+    Signed-off-by: $name <$email>
+MSG
+exit 1
