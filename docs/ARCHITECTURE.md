@@ -12,7 +12,8 @@ Client libraries for interacting with Dewit.
 
 ## Client API
 
-The interface between the client libraries and the core.
+The interface between the client libraries and the core. See
+[the Client API](CLIENT-API.md).
 
 ## Core
 
