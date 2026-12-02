@@ -4,7 +4,7 @@ members = [
   "crates/client-api",
   "crates/core",
   "crates/module-framework",
-  "crates/provider-api",
+  "crates/provider-api", "crates/provider-manager",
   "crates/providers/aws/s3",
   "crates/rust-client",
 ]

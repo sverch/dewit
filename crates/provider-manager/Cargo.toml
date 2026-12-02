@@ -1,0 +1,18 @@
+[package]
+name = "provider-manager"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["full", "process"] }
+provider-api = { path = "../provider-api" }
+serde_json = "1.0.154"
+uuid = { version = "1.29.3", features = ["v4"] }
+clap = { version = "4.6.10", features = ["derive"] }
+serde = { version = "1.0.229", features = ["derive"] }
+schemars = "1.2.3"
+
+[[bin]]
+name = "dummy_provider"
+path = "src/bin/dummy_provider.rs"

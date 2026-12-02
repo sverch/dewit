@@ -18,6 +18,7 @@ enum Commands {
     Serve,
 }
 
+#[tokio::main]
 fn main() {
     let cli = Cli::parse();
 
@@ -28,8 +29,7 @@ fn main() {
             println!("{}", registry.schemas());
         }
         Commands::Serve => {
-            let rt = tokio::runtime::Runtime::new().expect("failed to create tokio runtime");
-            rt.block_on(run_server(registry));
+            run_server(registry).await;
         }
     }
 }

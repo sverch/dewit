@@ -1,14 +1,16 @@
 use crate::provider::ProviderError;
 use crate::registry::Registry;
 use crate::resource::{ResourceID, ResourceSpec, ResourceState};
+use jsonrpsee::http_client::{HttpClient, HttpClientBuilder};
 use jsonrpsee::{
     proc_macros::rpc,
     server::{Server, ServerHandle},
 };
 use std::net::SocketAddr;
+use std::time::Duration;
 use uuid::Uuid;
 
-#[rpc(server)]
+#[rpc(client, server)]
 trait Rpc {
     #[method(name = "create")]
     async fn create(
@@ -174,5 +176,85 @@ impl PluginServer {
         let addr = server.local_addr().unwrap();
         let handle = server.start(registry.with_context(ctx).into_rpc());
         Self { addr, handle }
+    }
+}
+
+pub struct ProviderClient {
+    client: HttpClient,
+}
+
+impl ProviderClient {
+    pub fn new(server_url: &str) -> Self {
+        Self {
+            client: HttpClientBuilder::default()
+                .request_timeout(Duration::from_millis(1000))
+                .build(server_url)
+                .unwrap(),
+        }
+    }
+
+    pub async fn create(
+        &self,
+        resource_type: String,
+        idempotency_key: Uuid,
+        spec: ResourceSpec,
+    ) -> Result<(ResourceID, ResourceState), ProviderError> {
+        Ok(self
+            .client
+            .create(resource_type, idempotency_key, spec)
+            .await?)
+    }
+
+    pub async fn read(
+        &self,
+        resource_type: String,
+        id: ResourceID,
+    ) -> Result<ResourceState, ProviderError> {
+        Ok(self.client.read(resource_type, id).await?)
+    }
+
+    pub async fn update(
+        &self,
+        resource_type: String,
+        id: ResourceID,
+        spec: ResourceSpec,
+    ) -> Result<ResourceState, ProviderError> {
+        Ok(self.client.update(resource_type, id, spec).await?)
+    }
+
+    pub async fn delete(&self, resource_type: String, id: ResourceID) -> Result<(), ProviderError> {
+        Ok(self.client.delete(resource_type, id).await?)
+    }
+
+    pub async fn state_to_spec(
+        &self,
+        resource_type: String,
+        last_known_spec: Option<ResourceSpec>,
+        state: ResourceState,
+    ) -> Result<ResourceSpec, ProviderError> {
+        Ok(self
+            .client
+            .state_to_spec(resource_type, last_known_spec, state)
+            .await?)
+    }
+
+    pub async fn canonicalize(
+        &self,
+        resource_type: String,
+        spec: ResourceSpec,
+    ) -> Result<ResourceSpec, ProviderError> {
+        Ok(self.client.canonicalize(resource_type, spec).await?)
+    }
+
+    pub async fn validate(
+        &self,
+        resource_type: String,
+        last_known_spec: Option<ResourceSpec>,
+        proposed_spec: ResourceSpec,
+    ) -> Result<(), ProviderError> {
+        Ok(self
+            .client
+            .validate(resource_type, last_known_spec, proposed_spec)
+            .await?)
     }
 }
