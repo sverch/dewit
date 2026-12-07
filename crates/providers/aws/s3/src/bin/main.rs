@@ -19,7 +19,7 @@ enum Commands {
 }
 
 #[tokio::main]
-fn main() {
+async fn main() {
     let cli = Cli::parse();
 
     let registry = create_registry();
